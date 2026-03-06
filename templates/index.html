@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>瘦身计划 Pro · Premium Wellness OS</title>
+  <meta name="description" content="Premium Wellness OS 风格的减脂追踪工作台，整合记录、训练、恢复、分析与方案规划。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%2387d0c8'/><stop offset='100%' stop-color='%239bb8f6'/></linearGradient></defs><rect x='4' y='4' width='56' height='56' rx='18' fill='%23f4f7fb'/><path d='M20 34c0-8 5.6-14.2 14.2-14.2 5.4 0 9.1 1.9 11.8 5.1-2.9-1-5.9-1.2-8.8-.5 2.2 1.1 4.2 3.4 4.2 7.3 0 7.2-5.5 13.3-13.8 13.3C23 44.9 20 40.7 20 34Z' fill='url(%23g)'/><path d='M38.7 15.6c.4 2.9-.7 5.6-3.1 7.8-1.5 1.3-3.6 2.2-5.7 2.4.1-2.4 1.1-4.9 2.8-6.6 1.8-1.8 4-2.8 6-3.6Z' fill='%239bb8f6'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <div class="liquid-backdrop" aria-hidden="true">
+    <span class="liquid-orb orb-a"></span>
+    <span class="liquid-orb orb-b"></span>
+    <span class="liquid-orb orb-c"></span>
+    <span class="liquid-grid"></span>
+    <span id="cursor-glow" class="cursor-glow"></span>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar glass-card reveal-item interactive-tilt">
+      <div class="topbar-copy">
+        <div class="eyebrow">Premium Wellness OS</div>
+        <h1>瘦身计划 <span>Pro</span></h1>
+        <p class="hero-copy">让记录、训练与恢复，在一套安静、精密、会呼吸的健康系统里闭环。</p>
+
+        <div class="hero-pills">
+          <span class="hero-pill">Liquid Glass</span>
+          <span class="hero-pill">Future Wellness</span>
+          <span class="hero-pill">Refined Motion</span>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <span>System</span>
+            <strong>Daily Rhythm</strong>
+          </div>
+          <div class="hero-meta-item">
+            <span>Mode</span>
+            <strong>Premium Tracking</strong>
+          </div>
+          <div class="hero-meta-item">
+            <span>Signal</span>
+            <strong>Live Recovery</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-side">
+        <div class="hero-status glass-chip reveal-item interactive-tilt">
+          <div class="hero-status-head">
+            <div>
+              <div class="headline-label">Daily Readiness</div>
+              <strong id="hero-status-title">体态节律稳定中</strong>
+            </div>
+            <span id="hero-status-badge" class="small-pill">Wellness OS</span>
+          </div>
+
+          <div class="hero-status-body">
+            <div class="hero-score">
+              <span class="hero-score-caption">准备度</span>
+              <div id="hero-readiness" class="hero-score-value" data-animate-number="0" data-animate-suffix="">0</div>
+              <span class="hero-score-meta">结合记录完成率、恢复质量与目标节奏</span>
+            </div>
+
+            <div class="hero-ring" aria-hidden="true">
+              <div class="hero-ring-track"></div>
+              <div id="hero-ring-fill" class="hero-ring-fill" style="--progress:0"></div>
+              <div class="hero-ring-core">
+                <span id="hero-ring-label">校准中</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="hero-signals" class="hero-signals stagger-parent"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="headline-panel glass-chip reveal-item interactive-tilt">
+            <div class="headline-label">今日节奏</div>
+            <strong>记录 · 训练 · 恢复</strong>
+            <span>把每天的小动作，转成稳定而可持续的长期结果。</span>
+          </div>
+
+          <button id="theme-toggle" class="theme-toggle glass-chip" type="button" aria-label="切换主题">
+            <span class="theme-toggle-label">Theme</span>
+            <span id="theme-icon" class="theme-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabbar glass-card" aria-label="主导航">
+      <span id="tab-indicator" class="tab-indicator" aria-hidden="true"></span>
+
+      <button class="tab-button active" data-tab="overview" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 13.5 12 5l8 8.5" />
+            <path d="M6.5 11.5V19h11v-7.5" />
+          </svg>
+        </span>
+        <span class="tab-label">概览</span>
+      </button>
+
+      <button class="tab-button" data-tab="checkin" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 5.5h12" />
+            <path d="M7 10h10" />
+            <path d="M7 14.5h6" />
+            <path d="M15.5 16.5 19 13l2 2-5.5 5.5H13v-2.5Z" />
+          </svg>
+        </span>
+        <span class="tab-label">打卡</span>
+      </button>
+
+      <button class="tab-button" data-tab="analytics" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 18.5h16" />
+            <path d="M6.5 15 10 11.5l3 3L18 8.5" />
+            <path d="M18 8.5h-3.2" />
+          </svg>
+        </span>
+        <span class="tab-label">分析</span>
+      </button>
+
+      <button class="tab-button" data-tab="planner" type="button">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.8 18.5 7v10L12 20.2 5.5 17V7L12 3.8Z" />
+            <path d="M12 3.8v16.4" />
+            <path d="M5.8 7.2 12 10.5l6.2-3.3" />
+          </svg>
+        </span>
+        <span class="tab-label">方案</span>
+      </button>
+    </nav>
+
+    <main class="content">
+      <section id="tab-overview" class="tab-panel active">
+        <div class="section-block glass-strip reveal-item hero-strip">
+          <div>
+            <div class="eyebrow">Overview</div>
+            <div class="section-heading">Daily Rhythm</div>
+            <p class="section-copy">把执行、恢复和目标进度，放在同一条健康节律里看。</p>
+          </div>
+          <div class="hero-strip-meta">
+            <span class="small-pill">Calm Interface</span>
+            <span class="small-pill muted-pill">Live Data</span>
+          </div>
+        </div>
+
+        <div id="hero-grid" class="hero-grid stagger-parent"></div>
+
+        <div class="section-block glass-strip reveal-item signals-strip">
+          <div>
+            <div class="eyebrow">Signals</div>
+            <div class="section-heading">今日提醒</div>
+            <p class="section-copy">系统优先提示最影响体重波动、食欲管理与恢复质量的动作。</p>
+          </div>
+          <div id="notification-stream" class="notification-stream stagger-parent"></div>
+        </div>
+
+        <div id="overview-cards" class="profile-grid stagger-parent"></div>
+      </section>
+
+      <section id="tab-checkin" class="tab-panel">
+        <div class="section-block glass-strip reveal-item">
+          <div>
+            <div class="eyebrow">Check-In</div>
+            <div class="section-heading">记录今日节律</div>
+            <p class="section-copy">先完成关键五项，再补全营养与恢复细节，整个输入过程会更轻松。</p>
+          </div>
+          <div id="checkin-user-switcher" class="segmented"></div>
+        </div>
+
+        <div class="checkin-layout">
+          <form id="checkin-form" class="glass-card form-card reveal-item">
+            <div class="card-shell-header">
+              <div>
+                <div class="eyebrow">Daily Log</div>
+                <h2>每日打卡</h2>
+              </div>
+              <span class="small-pill">建议固定时段记录</span>
+            </div>
+
+            <div class="form-sections">
+              <section class="form-section">
+                <div class="form-section-header">
+                  <div>
+                    <strong>核心输入</strong>
+                    <p>优先记录今日最重要的执行数据。</p>
+                  </div>
+                  <span class="small-pill">Quick Log</span>
+                </div>
+
+                <div class="form-grid form-grid-primary">
+                  <label class="form-group">
+                    <span>记录日期</span>
+                    <input id="checkin-date" class="input-control" type="date">
+                  </label>
+                  <label class="form-group">
+                    <span>体重 (kg)</span>
+                    <input id="input-weight" class="input-control" type="number" step="0.1" min="20" max="300" placeholder="例如 68.4">
+                  </label>
+                  <label class="form-group">
+                    <span>运动类型</span>
+                    <select id="select-exercise" class="input-control">
+                      <option value="">未训练</option>
+                      <option value="步行">步行</option>
+                      <option value="跑步">跑步</option>
+                      <option value="力量训练">力量训练</option>
+                      <option value="骑行">骑行</option>
+                      <option value="游泳">游泳</option>
+                      <option value="瑜伽">瑜伽</option>
+                      <option value="HIIT">HIIT</option>
+                    </select>
+                  </label>
+                  <label class="form-group">
+                    <span>运动时长 (分钟)</span>
+                    <input id="input-duration" class="input-control" type="number" min="0" max="600" placeholder="45">
+                  </label>
+                  <label class="form-group">
+                    <span>步数</span>
+                    <input id="input-steps" class="input-control" type="number" min="0" max="100000" placeholder="8600">
+                  </label>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <div class="form-section-header">
+                  <div>
+                    <strong>营养摄入</strong>
+                    <p>把热量与三大营养素放在一起录入，系统判断会更准确。</p>
+                  </div>
+                  <span class="small-pill">Nutrition</span>
+                </div>
+
+                <div class="form-grid">
+                  <label class="form-group">
+                    <span>运动消耗 (kcal)</span>
+                    <input id="input-calories" class="input-control" type="number" min="0" max="5000" placeholder="320">
+                  </label>
+                  <label class="form-group">
+                    <span>饮食摄入 (kcal)</span>
+                    <input id="input-intake" class="input-control" type="number" min="0" max="8000" placeholder="1650">
+                  </label>
+                  <label class="form-group">
+                    <span>蛋白质 (g)</span>
+                    <input id="input-protein" class="input-control" type="number" min="0" max="400" step="0.1" placeholder="115">
+                  </label>
+                  <label class="form-group">
+                    <span>碳水 (g)</span>
+                    <input id="input-carbs" class="input-control" type="number" min="0" max="600" step="0.1" placeholder="160">
+                  </label>
+                  <label class="form-group">
+                    <span>脂肪 (g)</span>
+                    <input id="input-fat" class="input-control" type="number" min="0" max="300" step="0.1" placeholder="48">
+                  </label>
+                  <label class="form-group full-width">
+                    <span>饮食记录</span>
+                    <textarea id="input-meals" class="input-control textarea-control" rows="3" placeholder="例如：早餐酸奶燕麦；午餐鸡胸饭；晚餐牛肉沙拉"></textarea>
+                  </label>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <div class="form-section-header">
+                  <div>
+                    <strong>恢复状态</strong>
+                    <p>睡眠、饮水与主观状态，会直接影响当天执行质量与体重波动。</p>
+                  </div>
+                  <span class="small-pill">Recovery</span>
+                </div>
+
+                <div class="form-grid">
+                  <label class="form-group">
+                    <span>饮水量 (ml)</span>
+                    <input id="input-water" class="input-control" type="number" min="0" max="6000" placeholder="2200">
+                  </label>
+                  <label class="form-group">
+                    <span>睡眠时长 (小时)</span>
+                    <input id="input-sleep" class="input-control" type="number" min="0" max="16" step="0.1" placeholder="7.5">
+                  </label>
+
+                  <div class="form-group full-width">
+                    <span>今日状态</span>
+                    <div id="mood-selector" class="mood-selector">
+                      <button class="mood-btn" type="button" data-mood="😊">
+                        <span class="mood-label">平稳</span>
+                        <span class="mood-meta">steady</span>
+                      </button>
+                      <button class="mood-btn" type="button" data-mood="💪">
+                        <span class="mood-label">在线</span>
+                        <span class="mood-meta">ready</span>
+                      </button>
+                      <button class="mood-btn" type="button" data-mood="😌">
+                        <span class="mood-label">恢复</span>
+                        <span class="mood-meta">recovery</span>
+                      </button>
+                      <button class="mood-btn" type="button" data-mood="😵">
+                        <span class="mood-label">透支</span>
+                        <span class="mood-meta">overloaded</span>
+                      </button>
+                      <button class="mood-btn" type="button" data-mood="🤩">
+                        <span class="mood-label">高能</span>
+                        <span class="mood-meta">elevated</span>
+                      </button>
+                      <button class="mood-btn" type="button" data-mood="🥱">
+                        <span class="mood-label">疲惫</span>
+                        <span class="mood-meta">fatigued</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="form-group full-width">
+                    <span>备注</span>
+                    <textarea id="input-note" class="input-control textarea-control" rows="3" placeholder="记录训练状态、饥饿感、恢复情况或执行难点"></textarea>
+                  </label>
+                </div>
+              </section>
+            </div>
+
+            <button id="submit-checkin" class="primary-button" type="submit">保存今日记录</button>
+          </form>
+
+          <aside class="sidebar-stack">
+            <div class="glass-card sticky-card reveal-item interactive-tilt">
+              <div class="card-header-row">
+                <div>
+                  <div class="eyebrow">Budget</div>
+                  <h3>今日热量预算</h3>
+                </div>
+                <span id="checkin-user-name" class="small-pill"></span>
+              </div>
+              <div id="checkin-summary" class="summary-stack"></div>
+            </div>
+
+            <div class="glass-card sticky-card reveal-item interactive-tilt">
+              <div class="card-header-row">
+                <div>
+                  <div class="eyebrow">Coach Note</div>
+                  <h3>记录建议</h3>
+                </div>
+              </div>
+              <ul class="bullet-list">
+                <li>优先在固定时间称重，减少水分波动带来的噪音。</li>
+                <li>热量和三大营养素尽量同步填写，分析会更接近真实执行。</li>
+                <li>如果体重突然波动，先回看睡眠、饮水和前一日晚餐。</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tab-analytics" class="tab-panel">
+        <div class="section-row glass-strip reveal-item">
+          <div>
+            <div class="eyebrow">Analytics</div>
+            <div class="section-heading">趋势分析</div>
+            <p class="section-copy">先看解释，再看图表，帮助你更快抓到真正有用的变化。</p>
+          </div>
+          <div id="days-switcher" class="segmented compact">
+            <button class="segment-btn active" type="button" data-days="7">7 天</button>
+            <button class="segment-btn" type="button" data-days="30">30 天</button>
+            <button class="segment-btn" type="button" data-days="90">90 天</button>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="glass-card chart-card reveal-item interactive-tilt">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">Weight Curve</div>
+                <h3>体重趋势</h3>
+              </div>
+              <span id="prediction-hint" class="muted"></span>
+            </div>
+            <canvas id="weight-chart"></canvas>
+          </div>
+
+          <div class="glass-card chart-card reveal-item interactive-tilt">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">Energy Balance</div>
+                <h3>热量结余</h3>
+              </div>
+              <span class="muted">目标热量 + 运动 - 摄入</span>
+            </div>
+            <canvas id="balance-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="glass-card analytics-card reveal-item interactive-tilt">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">Insight Summary</div>
+                <h3>周 / 月总结</h3>
+              </div>
+            </div>
+            <div id="report-cards" class="report-grid stagger-parent"></div>
+          </div>
+
+          <div class="glass-card analytics-card reveal-item interactive-tilt">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">Workout Density</div>
+                <h3>运动热力图</h3>
+              </div>
+            </div>
+            <div id="heatmap-wrapper" class="heatmap-wrapper"></div>
+          </div>
+
+          <div class="glass-card analytics-card reveal-item interactive-tilt">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">Milestones</div>
+                <h3>里程碑</h3>
+              </div>
+            </div>
+            <div id="achievement-wall" class="achievement-wall stagger-parent"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-planner" class="tab-panel">
+        <div class="section-block glass-strip reveal-item">
+          <div>
+            <div class="eyebrow">Planner</div>
+            <div class="section-heading">方案设定</div>
+            <p class="section-copy">选择适合当前阶段的节奏，再细调参数，让目标路径更清晰。</p>
+          </div>
+          <div id="planner-user-switcher" class="segmented"></div>
+        </div>
+
+        <div id="planner-mode-strip" class="mode-strip stagger-parent"></div>
+
+        <div class="planner-layout">
+          <form id="planner-form" class="glass-card form-card compact reveal-item">
+            <div class="card-shell-header">
+              <div>
+                <div class="eyebrow">Metabolic Planner</div>
+                <h2>目标与代谢参数</h2>
+              </div>
+              <span class="small-pill">修改后会实时影响预算与建议</span>
+            </div>
+
+            <div class="form-sections">
+              <section class="form-section">
+                <div class="form-section-header">
+                  <div>
+                    <strong>身份与基础数据</strong>
+                    <p>定义用户画像，系统据此生成更准确的基础预算。</p>
+                  </div>
+                  <span class="small-pill">Profile</span>
+                </div>
+
+                <div class="form-grid">
+                  <label class="form-group">
+                    <span>昵称</span>
+                    <input id="planner-name" class="input-control" type="text" maxlength="20">
+                  </label>
+                  <label class="form-group">
+                    <span>头像 Emoji</span>
+                    <input id="planner-avatar" class="input-control" type="text" maxlength="4">
+                  </label>
+                  <label class="form-group">
+                    <span>性别</span>
+                    <select id="planner-sex" class="input-control">
+                      <option value="female">女</option>
+                      <option value="male">男</option>
+                    </select>
+                  </label>
+                  <label class="form-group">
+                    <span>年龄</span>
+                    <input id="planner-age" class="input-control" type="number" min="10" max="100">
+                  </label>
+                  <label class="form-group">
+                    <span>身高 (cm)</span>
+                    <input id="planner-height" class="input-control" type="number" min="100" max="230" step="0.1">
+                  </label>
+                  <label class="form-group">
+                    <span>活动系数</span>
+                    <select id="planner-activity" class="input-control">
+                      <option value="sedentary">久坐</option>
+                      <option value="light">轻活动</option>
+                      <option value="moderate">中等活动</option>
+                      <option value="active">高活动</option>
+                      <option value="athlete">运动量很高</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <div class="form-section-header">
+                  <div>
+                    <strong>目标路径</strong>
+                    <p>定义当前阶段的目标结果、截止时间与推荐变化节奏。</p>
+                  </div>
+                  <span class="small-pill">Targeting</span>
+                </div>
+
+                <div class="form-grid">
+                  <label class="form-group">
+                    <span>目标类型</span>
+                    <select id="planner-goal-type" class="input-control">
+                      <option value="fat_loss">减脂</option>
+                      <option value="maintain">维持</option>
+                      <option value="muscle_gain">增肌</option>
+                    </select>
+                  </label>
+                  <label class="form-group">
+                    <span>目标体重 (kg)</span>
+                    <input id="planner-target-weight" class="input-control" type="number" min="20" max="300" step="0.1">
+                  </label>
+                  <label class="form-group">
+                    <span>目标日期</span>
+                    <input id="planner-goal-date" class="input-control" type="date">
+                  </label>
+                  <label class="form-group">
+                    <span>每周目标变化 (kg)</span>
+                    <input id="planner-weekly-rate" class="input-control" type="number" min="0.1" max="2" step="0.1">
+                  </label>
+                  <label class="form-group full-width">
+                    <span>主题色</span>
+                    <select id="planner-theme" class="input-control">
+                      <option value="mint">薄荷</option>
+                      <option value="peach">暖砂</option>
+                      <option value="sky">云蓝</option>
+                      <option value="violet">雾紫</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
+            </div>
+
+            <button id="save-planner" class="primary-button" type="submit">保存方案</button>
+          </form>
+
+          <aside class="sidebar-stack">
+            <div class="glass-card sticky-card reveal-item interactive-tilt">
+              <div class="card-header-row">
+                <div>
+                  <div class="eyebrow">Metabolism</div>
+                  <h3>代谢与预算</h3>
+                </div>
+                <span id="planner-user-name" class="small-pill"></span>
+              </div>
+              <div id="planner-summary" class="summary-stack"></div>
+            </div>
+
+            <div class="glass-card reveal-item interactive-tilt">
+              <div class="card-header-row">
+                <div>
+                  <div class="eyebrow">Coach Suggestions</div>
+                  <h3>个性建议</h3>
+                </div>
+              </div>
+              <div id="insight-list" class="stack-list stagger-parent"></div>
+            </div>
+
+            <div class="glass-card reveal-item interactive-tilt">
+              <div class="card-header-row">
+                <div>
+                  <div class="eyebrow">Meals</div>
+                  <h3>食谱推荐</h3>
+                </div>
+              </div>
+              <div id="recipe-list" class="recipe-list stagger-parent"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+  </div>
+</body>
+</html>
